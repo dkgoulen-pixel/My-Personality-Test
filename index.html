@@ -1,0 +1,567 @@
+<!DOCTYPE html><html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title data-i18n-key="page_title">विस्तृत व्यक्तित्व परीक्षण</title>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --primary-color:#6a11cb;
+      --secondary-color:#2575fc;
+      --primary-light:#e8f9fd;
+      --text-color:#34495e;
+      --light-gray:#dde4e9;
+      --white:#ffffff;
+      --card-bg:rgba(255,255,255,0.95);
+      --whatsapp-green:#25D366;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      color:var(--text-color);
+      background:linear-gradient(135deg,var(--primary-color),var(--secondary-color));
+      display:flex;align-items:center;justify-content:center;
+      padding:24px;
+    }
+    .lang-switcher{
+      position:fixed;top:12px;right:12px;z-index:10;
+      backdrop-filter:blur(5px);
+      background:rgba(255,255,255,0.6);
+      border:1px solid rgba(255,255,255,0.7);
+      border-radius:14px; padding:6px; display:flex; gap:6px;
+      box-shadow:0 6px 20px rgba(0,0,0,0.08);
+    }
+    .lang-switcher button{
+      border:none; background:transparent; padding:8px 10px; border-radius:10px; cursor:pointer; font-weight:600; color:#1f2937;
+      transition:all .2s ease;
+    }
+    .lang-switcher button:hover{ background:rgba(37,117,252,0.12); transform:translateY(-1px)}
+    .lang-switcher button.active{ background:var(--secondary-color); color:#fff; box-shadow:0 6px 16px rgba(37,117,252,0.35)}.container{
+  width:min(960px,100%);
+  background-color:var(--card-bg);
+  backdrop-filter:blur(10px);
+  border-radius:24px;
+  padding:28px 28px 32px;
+  box-shadow:0 20px 60px rgba(0,0,0,0.15);
+}
+header h1{margin:0 0 6px 0; font-size:clamp(22px,3.4vw,34px)}
+header p{margin:0;opacity:.85}
+
+.center{ text-align:center }
+#start-screen{ margin-top:18px }
+.decor{ font-size:40px; }
+h2{ margin:10px 0 }
+.muted{ opacity:.88 }
+
+.test-length-selector{ display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin:16px 0 8px }
+
+.btn{
+  background:linear-gradient(135deg,var(--primary-color),var(--secondary-color));
+  color:#fff; border:none; padding:12px 22px; border-radius:50px; cursor:pointer; font-weight:600; letter-spacing:.2px; box-shadow:0 10px 26px rgba(106,17,203,.26);
+  transition:transform .18s ease, box-shadow .18s ease;
+}
+.btn:hover{ transform:translateY(-2px); box-shadow:0 14px 34px rgba(106,17,203,.36) }
+
+.btn-ghost{ background:#fff; color:var(--secondary-color); border:1px solid var(--light-gray) }
+
+.progress-container{ display:none; width:100%; background:#f1f5f9; border-radius:999px; overflow:hidden; height:14px; margin:14px 0 6px; border:1px solid #e5e7eb }
+.progress-bar{ height:100%; width:0%; background:linear-gradient(135deg,var(--secondary-color),var(--primary-color)); color:#fff; text-align:center; font-size:11px; line-height:14px; transition:width .3s ease }
+
+form#quizForm{ display:none; margin-top:10px }
+.question-block{ display:none; animation:fadeIn .35s ease }
+.question-title{ font-weight:600; margin:8px 0 10px 0; font-size:clamp(16px,2.4vw,20px)}
+.options{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px }
+
+@keyframes fadeIn{ from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:translateY(0)} }
+
+input[type="radio"]{ display:none }
+.option{
+  display:block; padding:12px 14px; border-radius:14px; border:1.5px solid var(--light-gray); background:#fff; cursor:pointer; transition:all .18s ease; user-select:none; font-weight:500
+}
+.option:hover{ transform:translateY(-3px); box-shadow:0 12px 26px rgba(0,0,0,0.08) }
+input[type="radio"]:checked + label.option{ background:var(--primary-light); border-color:var(--secondary-color); color:#0f172a; box-shadow:0 10px 24px rgba(37,117,252,0.18) }
+
+#resultBtnContainer{ display:none; text-align:center; margin-top:16px }
+
+#result{ display:none; margin-top:10px }
+#result-type{
+  font-size:clamp(40px,8vw,72px); font-weight:800; text-align:center; margin:0;
+  background:linear-gradient(135deg,var(--primary-color),var(--secondary-color));
+  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+}
+#result-title{ text-align:center; font-size:clamp(18px,3vw,24px); font-weight:700; margin-bottom:6px }
+#result-tagline{ text-align:center; margin-top:0; opacity:.9 }
+#result-desc{ background:#fff; border:1px solid var(--light-gray); padding:14px; border-radius:16px }
+#result-chars ul{ list-style:none; margin:0; padding:0; display:grid; gap:8px }
+#result-chars li{ background:#fff; border-left:6px solid var(--secondary-color); padding:10px 12px; border-radius:10px; border-top-right-radius:12px; border-bottom-right-radius:12px; border:1px solid var(--light-gray); }
+
+#share-section{ margin-top:14px; padding:14px; border:2px dashed #cbd5e1; background:#f8fafc; border-radius:16px }
+#share-section h3{ margin:4px 0 10px 0 }
+#userName{ width:100%; padding:10px 12px; border-radius:12px; border:1.5px solid #d1d5db; outline:none; margin-bottom:10px }
+#shareBtn{ display:inline-flex; align-items:center; gap:8px; background:var(--whatsapp-green); color:#fff; border:none; padding:10px 16px; border-radius:999px; font-weight:700; cursor:pointer }
+
+.reset-wrap{ text-align:center; margin-top:12px }
+
+@media (max-width:768px){
+  .container{ padding:18px }
+  .options{ grid-template-columns:1fr }
+  .test-length-selector{ gap:8px }
+  .btn{ padding:11px 18px }
+}
+
+  </style>
+</head>
+<body>
+  <div class="lang-switcher" aria-label="Language switcher">
+    <button id="lang-hi" onclick="setLanguage('hi')">हिंदी</button>
+    <button id="lang-en" onclick="setLanguage('en')">English</button>
+  </div>  <main class="container">
+    <header class="center">
+      <h1 data-i18n-key="header_title">16-प्रकार व्यक्तित्व परीक्षण</h1>
+      <p data-i18n-key="header_subtitle" class="muted">तेज़, सहज और सटीक — अपनी शैली जानें</p>
+    </header><section id="start-screen" class="center">
+  <div class="decor" aria-hidden="true">🧭</div>
+  <h2 data-i18n-key="start_title">शुरू करें</h2>
+  <p data-i18n-key="start_desc" class="muted">अपनी पसंद का टेस्ट लंबाई चुनें। हर क्विज़ संतुलित प्रश्नों से बनेगा।</p>
+  <p data-i18n-key="start_select_label" style="font-weight:600; margin-bottom:8px">टेस्ट लंबाई चुनें</p>
+  <div class="test-length-selector">
+    <button class="btn" onclick="startQuiz(10)">10 <span data-i18n-key="questions_label">प्रश्न</span></button>
+    <button class="btn" onclick="startQuiz(20)">20 <span data-i18n-key="questions_label">प्रश्न</span></button>
+    <button class="btn" onclick="startQuiz(30)">30 <span data-i18n-key="questions_label">प्रश्न</span></button>
+  </div>
+</section>
+
+<div class="progress-container" id="progressContainer">
+  <div class="progress-bar" id="progressBar">0%</div>
+</div>
+
+<form id="quizForm" novalidate></form>
+
+<div id="resultBtnContainer">
+  <button class="btn" onclick="calculateResult()" type="button" data-i18n-key="view_results">परिणाम देखें</button>
+</div>
+
+<section id="result">
+  <h2 class="center" data-i18n-key="result_heading">आपका परिणाम</h2>
+  <div id="result-type">INTJ</div>
+  <div id="result-title">The Architect</div>
+  <p id="result-tagline" class="muted">Strategic, insightful, independent.</p>
+  <p id="result-desc"></p>
+  <div id="result-chars"></div>
+
+  <div id="share-section">
+    <h3 data-i18n-key="share_section_heading">शेयर करें</h3>
+    <input id="userName" type="text" data-i18n-placeholder-key="name_placeholder" placeholder="अपना नाम (वैकल्पिक)">
+    <button id="shareBtn" onclick="shareOnWhatsApp()" type="button">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.52 3.48A11.5 11.5 0 0 0 3.5 20.5L2 22l1.5-.5A11.5 11.5 0 1 0 20.5 3.5z"></path><path d="M7 9c.5 1.5 2.5 4.5 6 6 1 .5 2 .5 3 0l1-1c.5-.5.5-1 0-1.5l-1-1c-.5-.5-1-.5-1.5 0l-.5.5c-.5.5-1 .5-1.5 0l-1-1c-.5-.5-.5-1 0-1.5l.5-.5c.5-.5.5-1 0-1.5l-1-1C9 6.5 8.5 6.5 8 7l-1 1c-.5.5-.5 1 0 1z"></path></svg>
+      <span data-i18n-key="share_button">WhatsApp पर शेयर करें</span>
+    </button>
+  </div>
+
+  <div class="reset-wrap">
+    <button class="btn btn-ghost" onclick="resetQuiz()" type="button" data-i18n-key="start_over">फिर से शुरू करें</button>
+  </div>
+</section>
+
+  </main>  <script>
+  // =====================
+  // Global State
+  // =====================
+  let currentLang = 'hi';
+  let currentQuestionIndex = 0;
+  let TOTAL_QUESTIONS = 0;
+  let userResult = null;
+  let selectedQuestions = [];
+
+  // =====================
+  // i18n (English & Hindi)
+  // =====================
+  const i18n = {
+    page_title: { en: 'Comprehensive Personality Test', hi: 'विस्तृत व्यक्तित्व परीक्षण' },
+    header_title: { en: '16-Type Personality Test', hi: '16-प्रकार व्यक्तित्व परीक्षण' },
+    header_subtitle: { en: 'Fast, friendly, and insightful — find your style', hi: 'तेज़, सहज और सटीक — अपनी शैली जानें' },
+    start_title: { en: 'Get Started', hi: 'शुरू करें' },
+    start_desc: { en: 'Pick your preferred test length. Each quiz is balanced across traits.', hi: 'अपनी पसंद का टेस्ट लंबाई चुनें। हर क्विज़ संतुलित प्रश्नों से बनेगा।' },
+    start_select_label: { en: 'Choose test length', hi: 'टेस्ट लंबाई चुनें' },
+    questions_label: { en: 'Questions', hi: 'प्रश्न' },
+    strongly_agree: { en: 'Strongly Agree', hi: 'पूरी तरह सहमत' },
+    agree: { en: 'Agree', hi: 'सहमत' },
+    disagree: { en: 'Disagree', hi: 'असहमत' },
+    strongly_disagree: { en: 'Strongly Disagree', hi: 'पूरी तरह असहमत' },
+    view_results: { en: 'View Results', hi: 'परिणाम देखें' },
+    result_heading: { en: 'Your Result', hi: 'आपका परिणाम' },
+    share_section_heading: { en: 'Share your result', hi: 'परिणाम शेयर करें' },
+    name_placeholder: { en: 'Your name (optional)', hi: 'अपना नाम (वैकल्पिक)' },
+    share_button: { en: 'Share on WhatsApp', hi: 'WhatsApp पर शेयर करें' },
+    start_over: { en: 'Start Over', hi: 'फिर से शुरू करें' }
+  };
+
+  // =====================
+  // Personality Types Data (16 types)
+  // =====================
+  const personalityTypes = {
+    INTJ: {
+      title: { en: 'The Architect', hi: 'द आर्किटेक्ट' },
+      tagline: { en: 'Strategic • Visionary • Independent', hi: 'रणनीतिक • दूरदर्शी • स्वतंत्र' },
+      description: { en: 'You thrive on systems and long‑range thinking. You value competence and clarity and enjoy solving complex puzzles of people and processes.', hi: 'आप प्रणालियों और दीर्घकालिक सोच पर फलते‑फूलते हैं। आप दक्षता और स्पष्टता को महत्व देते हैं और लोगों व प्रक्रियाओं की जटिल पहेलियाँ सुलझाना पसंद करते हैं।' },
+      characteristics: {
+        en: ['Analytical and future‑focused','Prefer autonomy over micromanagement','Hold high standards for self and others','Value depth over breadth'],
+        hi: ['विश्लेषणात्मक और भविष्य उन्मुख','सूक्ष्म निगरानी से बेहतर स्वायत्तता पसंद','अपने और दूसरों के लिए उच्च मानक','विस्तार से अधिक गहराई को महत्व']
+      }
+    },
+    INTP: {
+      title: { en: 'The Thinker', hi: 'द थिंकर' },
+      tagline: { en: 'Curious • Logical • Inventive', hi: 'जिज्ञासु • तार्किक • आविष्कारक' },
+      description: { en: 'You love exploring theories and frameworks. Precision of ideas matters more than convention, and you enjoy taking problems apart.', hi: 'आप सिद्धांतों और ढाँचों की खोज करना पसंद करते हैं। विचारों की शुद्धता आपके लिए परंपरा से अधिक महत्वपूर्ण है, और आप समस्याओं को खोलना पसंद करते हैं।' },
+      characteristics: { en: ['Seeks elegant explanations','Independent learner','Enjoys debating concepts','Flexible with routines'], hi: ['सुंदर व्याख्याएँ खोजते हैं','स्वतंत्र सीखने वाले','धारणाओं पर बहस पसंद','दिनचर्या के साथ लचीले'] }
+    },
+    ENTJ: {
+      title: { en: 'The Commander', hi: 'द कमांडर' },
+      tagline: { en: 'Driven • Decisive • Strategic', hi: 'प्रेरित • निर्णायक • रणनीतिक' },
+      description: { en: 'You rally people toward bold goals and optimize for efficiency. You spot patterns and build structures that scale.', hi: 'आप साहसी लक्ष्यों की ओर लोगों को संगठित करते हैं और दक्षता के लिए अनुकूलित करते हैं। आप पैटर्न पहचानते हैं और टिकाऊ ढाँचे बनाते हैं।' },
+      characteristics: { en: ['Comfortable leading','Outcome oriented','Direct communication','Thrives on challenge'], hi: ['नेतृत्व में सहज','परिणाम उन्मुख','सीधी बात','चुनौती में फलते‑फूलते'] }
+    },
+    ENTP: {
+      title: { en: 'The Debater', hi: 'द डिबेटर' },
+      tagline: { en: 'Quick‑witted • Original • Energetic', hi: 'तीव्र‑बुद्धि • मौलिक • ऊर्जावान' },
+      description: { en: 'You brainstorm possibilities and love testing ideas in lively conversation. Variety keeps you engaged.', hi: 'आप संभावनाओं पर मंथन करते हैं और जीवंत बातचीत में विचारों को परखना पसंद करते हैं। विविधता आपको संलग्न रखती है।' },
+      characteristics: { en: ['Sees multiple angles','Plays with hypotheses','Adaptable and bold','Hates stagnation'], hi: ['कई कोण देख पाते हैं','परिकल्पनाओं से खेलते हैं','अनुकूलनीय और साहसी','जड़ता पसंद नहीं'] }
+    },
+    INFJ: {
+      title: { en: 'The Advocate', hi: 'द एडवोकेट' },
+      tagline: { en: 'Insightful • Purposeful • Empathic', hi: 'सूझबूझ वाले • उद्देश्यपूर्ण • सहानुभूति‑पूर्ण' },
+      description: { en: 'You connect patterns with values and strive to serve a mission bigger than yourself.', hi: 'आप पैटर्न को मूल्यों से जोड़ते हैं और अपने से बड़े उद्देश्य की सेवा करने का प्रयास करते हैं।' },
+      characteristics: { en: ['Deep listener','Guided by principles','Long‑term planner','Protective of focus'], hi: ['गहरे श्रोता','सिद्धांतों से संचालित','दीर्घकालिक योजनाकार','एकाग्रता की रक्षा करते हैं'] }
+    },
+    INFP: {
+      title: { en: 'The Mediator', hi: 'द मीडियाॅटर' },
+      tagline: { en: 'Idealistic • Caring • Creative', hi: 'आदर्शवादी • संवेदनशील • रचनात्मक' },
+      description: { en: 'You hold strong inner values and express them through imagination, writing, or relationships.', hi: 'आपके भीतर मजबूत मूल्य होते हैं जिन्हें आप कल्पना, लेखन या संबंधों के माध्यम से व्यक्त करते हैं।' },
+      characteristics: { en: ['Authentic and sincere','Seeks meaning in work','Empathetic with others','Prefers harmony'], hi: ['प्रामाणिक और ईमानदार','काम में अर्थ खोजते हैं','दूसरों के प्रति सहानुभूति','सामंजस्य पसंद'] }
+    },
+    ENFJ: {
+      title: { en: 'The Protagonist', hi: 'द प्रोटागोनिस्ट' },
+      tagline: { en: 'Inspiring • Organized • People‑focused', hi: 'प्रेरक • संगठित • लोगों‑केन्द्रित' },
+      description: { en: 'You bring people together and develop potential through encouragement and structure.', hi: 'आप लोगों को साथ लाते हैं और प्रोत्साहन व संरचना से क्षमता विकसित करते हैं।' },
+      characteristics: { en: ['Motivates teams','Coaches growth','Values consensus','Plans for impact'], hi: ['टीमें प्रेरित करते हैं','विकास को कोच करते हैं','सर्वसम्मति को महत्व','प्रभाव के लिए योजना'] }
+    },
+    ENFP: {
+      title: { en: 'The Campaigner', hi: 'द कैम्पेनर' },
+      tagline: { en: 'Enthusiastic • Imaginative • Social', hi: 'उत्साही • कल्पनाशील • सामाजिक' },
+      description: { en: 'You light up possibilities and build connections wherever you go.', hi: 'आप संभावनाओं को जगाते हैं और जहाँ भी जाते हैं, जुड़ाव बनाते हैं।' },
+      characteristics: { en: ['Values authenticity','Jumps into new ideas','Great at networking','Seeks freedom'], hi: ['प्रामाणिकता को महत्व','नए विचारों में कूद पड़ते','नेटवर्किंग में अच्छे','स्वतंत्रता की चाह'] }
+    },
+    ISTJ: {
+      title: { en: 'The Logistician', hi: 'द लॉजिस्टिशियन' },
+      tagline: { en: 'Responsible • Orderly • Reliable', hi: 'जिम्मेदार • व्यवस्थित • भरोसेमंद' },
+      description: { en: 'You appreciate clarity, roles, and proven methods. You keep promises and notice details others miss.', hi: 'आप स्पष्टता, भूमिकाएँ और आजमाए तरीके पसंद करते हैं। आप वादे निभाते हैं और वे सूक्ष्मताएँ देखते हैं जो अन्य चूकते हैं।' },
+      characteristics: { en: ['Thorough and careful','Loyal to commitments','Prefer structure','Process‑oriented'], hi: ['सावधानीपूर्वक','प्रति‍बद्धताओं के प्रति वफादार','संरचना पसंद','प्रक्रिया‑उन्मुख'] }
+    },
+    ISFJ: {
+      title: { en: 'The Defender', hi: 'द डिफेंडर' },
+      tagline: { en: 'Supportive • Practical • Meticulous', hi: 'सहायक • व्यावहारिक • सूक्ष्म' },
+      description: { en: 'You care for people through dependable actions and thoughtful attention.', hi: 'आप भरोसेमंद कार्यों और विचारशील ध्यान से लोगों की परवाह करते हैं।' },
+      characteristics: { en: ['Kind and observant','Patient with details','Protective of loved ones','Tradition‑aware'], hi: ['दयालु व पर्यवेक्षी','विवरणों में धैर्यवान','प्रियजनों की रक्षा करते हैं','परंपरा‑सचेत'] }
+    },
+    ESTJ: {
+      title: { en: 'The Executive', hi: 'द एग्जिक्युटिव' },
+      tagline: { en: 'Organized • Practical • Forthright', hi: 'संगठित • व्यवहारिक • स्पष्टवादी' },
+      description: { en: 'You enjoy setting standards, coordinating people, and getting results on time.', hi: 'आप मानक तय करना, लोगों का समन्वय करना और समय पर परिणाम पाना पसंद करते हैं।' },
+      characteristics: { en: ['Takes charge','Prefers clear rules','Efficient implementer','Straightforward'], hi: ['नेतृत्व संभालते हैं','साफ नियम पसंद','कुशल क्रियान्वयन','साफ‑सुथरे'] }
+    },
+    ESFJ: {
+      title: { en: 'The Consul', hi: 'द कौंसुल' },
+      tagline: { en: 'Warm • Duty‑bound • Sociable', hi: 'उष्ण • कर्तव्यनिष्ठ • मिलनसार' },
+      description: { en: 'You create harmony and ensure everyone is cared for in practical ways.', hi: 'आप सौहार्द बनाते हैं और सुनिश्चित करते हैं कि सभी की व्यावहारिक रूप से देखभाल हो।' },
+      characteristics: { en: ['Community‑minded','Observant of needs','Committed to service','Prefers teamwork'], hi: ['समुदाय‑केन्द्रित','जरूरतों के प्रति सजग','सेवा के प्रति प्रतिबद्ध','टीमवर्क पसंद'] }
+    },
+    ISTP: {
+      title: { en: 'The Virtuoso', hi: 'द वर्चुओसो' },
+      tagline: { en: 'Hands‑on • Calm • Resourceful', hi: 'हैंड्स‑ऑन • शांत • संसाधनशील' },
+      description: { en: 'You solve problems by tinkering and testing. You stay cool and adapt quickly.', hi: 'आप छेड़छाड़ और परीक्षण से समस्याएँ हल करते हैं। आप शांत रहते हैं और शीघ्र अनुकूलित होते हैं।' },
+      characteristics: { en: ['Practical experimenter','Enjoys mechanics','Independent pace','Crisis‑steady'], hi: ['व्यावहारिक प्रयोगकर्ता','यांत्रिकी पसंद','स्वतंत्र गति','संकट में स्थिर'] }
+    },
+    ISFP: {
+      title: { en: 'The Adventurer', hi: 'द एडवेंचरर' },
+      tagline: { en: 'Gentle • Aesthetic • Spontaneous', hi: 'कोमल • सौंदर्यप्रिय • सहज' },
+      description: { en: 'You express values through actions and aesthetics, moving with the moment.', hi: 'आप अपने मूल्यों को क्रिया और सौंदर्यबोध के माध्यम से व्यक्त करते हैं, और पल के साथ चलते हैं।' },
+      characteristics: { en: ['Tuned to feelings','Artistic sense','Private yet warm','Dislikes rigidity'], hi: ['भावनाओं से तालमेल','कलात्मक दृष्टि','निजी लेकिन गर्मजोशी','कठोरता पसंद नहीं'] }
+    },
+    ESTP: {
+      title: { en: 'The Entrepreneur', hi: 'द आंत्रप्रेन्योर' },
+      tagline: { en: 'Bold • Persuasive • Energetic', hi: 'साहसी • प्रभावी • ऊर्जावान' },
+      description: { en: 'You dive into action and read situations quickly, thriving on momentum.', hi: 'आप तुरंत कार्रवाई में उतरते हैं और स्थितियों को तेजी से पढ़ते हैं, गति में फलते‑फूलते हैं।' },
+      characteristics: { en: ['Loves challenge','Persuades with ease','Risk‑tolerant','Results focused'], hi: ['चुनौती पसंद','आसानी से प्रभावित करते हैं','जोखिम सहनशील','परिणाम पर फोकस'] }
+    },
+    ESFP: {
+      title: { en: 'The Entertainer', hi: 'द एंटरटेनर' },
+      tagline: { en: 'Expressive • Playful • People‑person', hi: 'अभिव्यंजक • चंचल • लोगों के बीच' },
+      description: { en: 'You bring fun and presence, noticing what will delight the group.', hi: 'आप आनंद और उपस्थिति लाते हैं, और देखते हैं कि समूह को क्या प्रसन्न करेगा।' },
+      characteristics: { en: ['Spreads positivity','Observant of moods','Lives in the moment','Adaptable'], hi: ['सकारात्मकता फैलाते','मूड के प्रति सजग','क्षण में जीते','अनुकूलनीय'] }
+    }
+  };
+
+  // =====================
+  // Question Pool (Balanced)
+  // =====================
+  const questionPool = {
+    EI: [
+      { id:'ei1', dimension:'EI', trait:'E', text:{ en:'I feel energized by group activities and lively discussions.', hi:'मुझे समूह गतिविधियों और जीवंत चर्चाओं से ऊर्जा मिलती है।' }},
+      { id:'ei2', dimension:'EI', trait:'I', text:{ en:'I regain energy by spending time alone.', hi:'मैं अकेले समय बिताकर ऊर्जा वापस पाता/पाती हूँ।' }},
+      { id:'ei3', dimension:'EI', trait:'E', text:{ en:'I often start conversations with new people.', hi:'मैं अक्सर नए लोगों से बातचीत शुरू करता/करती हूँ।' }},
+      { id:'ei4', dimension:'EI', trait:'I', text:{ en:'I prefer deep one‑on‑one talks over big gatherings.', hi:'मुझे बड़े समागमों की तुलना में एक‑टू‑वन गहरी बातें पसंद हैं।' }},
+      { id:'ei5', dimension:'EI', trait:'E', text:{ en:'Being the center of attention does not bother me.', hi:'ध्यान का केंद्र होना मुझे परेशान नहीं करता।' }},
+      { id:'ei6', dimension:'EI', trait:'I', text:{ en:'I think before I speak and warm up slowly in groups.', hi:'मैं बोलने से पहले सोचता/सोचती हूँ और समूह में धीरे‑धीरे घुलता/घुलती हूँ।' }},
+      { id:'ei7', dimension:'EI', trait:'E', text:{ en:'I prefer doing first and reflecting later.', hi:'मैं पहले करना और बाद में विचार करना पसंद करता/करती हूँ।' }},
+    ],
+    SN: [
+      { id:'sn1', dimension:'SN', trait:'S', text:{ en:'I trust facts I can observe and verify.', hi:'मैं उन तथ्यों पर भरोसा करता/करती हूँ जिन्हें मैं देख और परख सकता/सकती हूँ।' }},
+      { id:'sn2', dimension:'SN', trait:'N', text:{ en:'I am drawn to patterns and underlying meanings.', hi:'मुझे पैटर्न और अंतर्निहित अर्थ आकर्षित करते हैं।' }},
+      { id:'sn3', dimension:'SN', trait:'S', text:{ en:'I focus on what is practical and realistic now.', hi:'मैं अभी जो व्यावहारिक और वास्तविक है उस पर ध्यान देता/देती हूँ।' }},
+      { id:'sn4', dimension:'SN', trait:'N', text:{ en:'I like imagining what could be rather than what is.', hi:'मुझे जो हो सकता है उसकी कल्पना करना पसंद है, न कि केवल जो है।' }},
+      { id:'sn5', dimension:'SN', trait:'S', text:{ en:'I prefer clear details over abstract ideas.', hi:'मुझे अमूर्त विचारों से अधिक स्पष्ट विवरण पसंद हैं।' }},
+      { id:'sn6', dimension:'SN', trait:'N', text:{ en:'I enjoy brainstorming future possibilities.', hi:'मुझे भविष्य की संभावनाओं पर मंथन करना पसंद है।' }},
+      { id:'sn7', dimension:'SN', trait:'S', text:{ en:'I rely on past experience when making decisions.', hi:'निर्णय लेते समय मैं पिछले अनुभव पर भरोसा करता/करती हूँ।' }},
+    ],
+    TF: [
+      { id:'tf1', dimension:'TF', trait:'T', text:{ en:'I decide with logic even when feelings are strong.', hi:'भावनाएँ प्रबल होने पर भी मैं तर्क से निर्णय लेता/लेती हूँ।' }},
+      { id:'tf2', dimension:'TF', trait:'F', text:{ en:'I weigh how choices affect people involved.', hi:'मैं देखता/देखती हूँ कि विकल्प लोगों को कैसे प्रभावित करेंगे।' }},
+      { id:'tf3', dimension:'TF', trait:'T', text:{ en:'Fairness means consistent rules more than exceptions.', hi:'मेरे लिए निष्पक्षता का अर्थ स्थिर नियम हैं, अपवाद नहीं।' }},
+      { id:'tf4', dimension:'TF', trait:'F', text:{ en:'Harmony is worth adjusting plans for.', hi:'सामंजस्य के लिए योजनाओं में बदलाव करना उचित है।' }},
+      { id:'tf5', dimension:'TF', trait:'T', text:{ en:'I give direct feedback even if it may sting.', hi:'मैं सीधे फीडबैक देता/देती हूँ, भले थोड़ी चुभन हो।' }},
+      { id:'tf6', dimension:'TF', trait:'F', text:{ en:'I prioritize compassion over blunt accuracy.', hi:'मैं स्पष्टता से अधिक करुणा को प्राथमिकता देता/देती हूँ।' }},
+      { id:'tf7', dimension:'TF', trait:'T', text:{ en:'I enjoy analyzing problems into parts.', hi:'मुझे समस्याओं का विश्लेषण कर भागों में बाँटना पसंद है।' }},
+      { id:'tf8', dimension:'TF', trait:'F', text:{ en:'I sense the emotional climate in a room.', hi:'मैं कमरे के भावनात्मक माहौल को महसूस करता/करती हूँ।' }},
+    ],
+    JP: [
+      { id:'jp1', dimension:'JP', trait:'J', text:{ en:'I like having a plan and sticking to it.', hi:'मुझे योजना बनाना और उस पर टिके रहना पसंद है।' }},
+      { id:'jp2', dimension:'JP', trait:'P', text:{ en:'I prefer to keep options open and decide late.', hi:'मैं विकल्प खुले रखना और देर से निर्णय लेना पसंद करता/करती हूँ।' }},
+      { id:'jp3', dimension:'JP', trait:'J', text:{ en:'I feel relieved when tasks are decided and scheduled.', hi:'कार्य तय और शेड्यूल होने पर मुझे राहत मिलती है।' }},
+      { id:'jp4', dimension:'JP', trait:'P', text:{ en:'I am comfortable changing course spontaneously.', hi:'मैं स्वतःस्फूर्त दिशा बदलने में सहज हूँ।' }},
+      { id:'jp5', dimension:'JP', trait:'J', text:{ en:'I like closure more than exploration.', hi:'मुझे खोजबीन से अधिक निष्कर्ष पसंद है।' }},
+      { id:'jp6', dimension:'JP', trait:'P', text:{ en:'I work best close to a deadline.', hi:'मैं समय‑सीमा के करीब सर्वोत्तम काम करता/करती हूँ।' }},
+      { id:'jp7', dimension:'JP', trait:'J', text:{ en:'I organize my space and to‑do lists.', hi:'मैं अपनी जगह और टू‑डू सूची व्यवस्थित रखता/रखती हूँ।' }},
+      { id:'jp8', dimension:'JP', trait:'P', text:{ en:'I prefer a flexible day over a tight schedule.', hi:'मुझे कड़े कार्यक्रम से बेहतर लचीला दिन पसंद है।' }},
+    ]
+  };
+
+  // =====================
+  // Helpers
+  // =====================
+  const $ = sel => document.querySelector(sel);
+  function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]] } return arr }
+  function sample(arr,n){ return shuffle([...arr]).slice(0,n) }
+  function oppositeTrait(tr){ return ({E:'I', I:'E', S:'N', N:'S', T:'F', F:'T', J:'P', P:'J'})[tr] }
+
+  // =====================
+  // Language
+  // =====================
+  function setLanguage(lang){
+    if($('#quizForm').style.display==='block' && currentLang!==lang){
+      const proceed = confirm(lang==='en' ? 'Switch language? Ongoing quiz will restart.' : 'भाषा बदलें? चल रहा क्विज़ रीसेट हो जाएगा।');
+      if(!proceed) return;
+    }
+    currentLang = lang;
+    document.documentElement.setAttribute('lang', lang);
+    // Title
+    const titleKey = 'page_title';
+    document.title = i18n[titleKey][lang];
+    // Update content
+    document.querySelectorAll('[data-i18n-key]').forEach(el=>{
+      const key = el.getAttribute('data-i18n-key');
+      if(i18n[key]) el.textContent = i18n[key][lang];
+    });
+    document.querySelectorAll('[data-i18n-placeholder-key]').forEach(el=>{
+      const key = el.getAttribute('data-i18n-placeholder-key');
+      if(i18n[key]) el.placeholder = i18n[key][lang];
+    });
+    // Toggle active buttons
+    document.querySelectorAll('.lang-switcher button').forEach(b=>b.classList.remove('active'));
+    (lang==='hi'?$('#lang-hi'):$('#lang-en')).classList.add('active');
+    resetQuiz();
+  }
+
+  function resetQuiz(){
+    currentQuestionIndex = 0;
+    TOTAL_QUESTIONS = 0;
+    userResult = null;
+    selectedQuestions = [];
+    // Sections
+    $('#start-screen').style.display = 'block';
+    $('#quizForm').style.display = 'none';
+    $('#resultBtnContainer').style.display = 'none';
+    $('#result').style.display = 'none';
+    // Progress
+    $('#progressContainer').style.display = 'none';
+    $('#progressBar').style.width = '0%';
+    $('#progressBar').textContent = '0%';
+    // Clear form
+    $('#quizForm').innerHTML='';
+    // Clear share name
+    $('#userName').value='';
+  }
+
+  function triggerConfetti(){
+    const end = Date.now() + 3000; // ~3 seconds
+    (function frame(){
+      confetti({ particleCount: 2, spread: 70, origin: { x: Math.random(), y: Math.random()-0.2 } });
+      if(Date.now() < end){ requestAnimationFrame(frame); }
+    })();
+  }
+
+  function startQuiz(numQuestions){
+    TOTAL_QUESTIONS = numQuestions;
+    prepareQuiz(numQuestions);
+    $('#start-screen').style.display='none';
+    $('#quizForm').style.display='block';
+    $('#progressContainer').style.display='block';
+    // Make first question visible
+    const first = document.querySelector('.question-block');
+    if(first) first.style.display='block';
+  }
+
+  function prepareQuiz(numQuestions){
+    selectedQuestions = [];
+    if(numQuestions===10){
+      selectedQuestions.push(...sample(questionPool.EI,2));
+      selectedQuestions.push(...sample(questionPool.SN,2));
+      selectedQuestions.push(...sample(questionPool.TF,3));
+      selectedQuestions.push(...sample(questionPool.JP,3));
+    } else if(numQuestions===20){
+      selectedQuestions.push(...sample(questionPool.EI,5));
+      selectedQuestions.push(...sample(questionPool.SN,5));
+      selectedQuestions.push(...sample(questionPool.TF,5));
+      selectedQuestions.push(...sample(questionPool.JP,5));
+    } else { // 30
+      selectedQuestions = [
+        ...questionPool.EI,
+        ...questionPool.SN,
+        ...questionPool.TF,
+        ...questionPool.JP,
+      ];
+      // ensure the exact order is randomized
+      shuffle(selectedQuestions);
+    }
+    generateQuestionsHTML();
+  }
+
+  function generateQuestionsHTML(){
+    const form = $('#quizForm');
+    form.innerHTML='';
+    selectedQuestions.forEach((q, idx)=>{
+      const qBlock = document.createElement('div');
+      qBlock.className='question-block';
+      qBlock.id = `q${idx+1}`;
+      const qTitle = document.createElement('div');
+      qTitle.className='question-title';
+      qTitle.textContent = q.text[currentLang];
+
+      const options = document.createElement('div');
+      options.className='options';
+      options.setAttribute('onchange', `handleAnswer(${idx+1})`);
+
+      // Option builder: Strongly Agree (2 pts to primary), Agree (1), Disagree (1 to opposite), Strongly Disagree (2 to opposite)
+      const defs = [
+        { labelKey:'strongly_agree', val:`${q.trait}:2` },
+        { labelKey:'agree', val:`${q.trait}:1` },
+        { labelKey:'disagree', val:`${oppositeTrait(q.trait)}:1` },
+        { labelKey:'strongly_disagree', val:`${oppositeTrait(q.trait)}:2` },
+      ];
+
+      defs.forEach((d,i)=>{
+        const inputId = `q${idx+1}o${i+1}`;
+        const radio = document.createElement('input');
+        radio.type='radio'; radio.name=`q${idx+1}`; radio.id=inputId; radio.value=d.val;
+        const label = document.createElement('label');
+        label.className='option'; label.setAttribute('for', inputId);
+        label.textContent = i18n[d.labelKey][currentLang];
+        options.appendChild(radio); options.appendChild(label);
+      });
+
+      qBlock.appendChild(qTitle);
+      qBlock.appendChild(options);
+      form.appendChild(qBlock);
+    });
+  }
+
+  function handleAnswer(questionNumber){
+    const block = document.getElementById(`q${questionNumber}`);
+    // Disable inputs
+    block.querySelectorAll('input').forEach(inp=>inp.disabled=true);
+    // Progress
+    const answered = document.querySelectorAll('input[type="radio"]:checked').length;
+    const pct = Math.round((answered / TOTAL_QUESTIONS) * 100);
+    const pb = $('#progressBar'); pb.style.width = pct + '%'; pb.textContent = pct + '%';
+
+    // Transition to next
+    setTimeout(()=>{
+      block.style.display='none';
+      const next = document.getElementById(`q${questionNumber+1}`);
+      if(next){ next.style.display='block'; }
+      else {
+        // Last question answered
+        $('#progressContainer').style.display='none';
+        $('#resultBtnContainer').style.display='block';
+      }
+    }, 400);
+  }
+
+  function calculateResult(){
+    const answered = document.querySelectorAll('input[type="radio"]:checked').length;
+    if(answered !== TOTAL_QUESTIONS){
+      alert(currentLang==='en' ? 'Please answer all questions.' : 'कृपया सभी प्रश्नों के उत्तर दें।');
+      return;
+    }
+    const scores = { E:0, I:0, S:0, N:0, T:0, F:0, J:0, P:0 };
+    document.querySelectorAll('input[type="radio"]:checked').forEach(inp=>{
+      const [letter, pts] = inp.value.split(':');
+      scores[letter] += parseInt(pts,10);
+    });
+    const type = (scores.E >= scores.I ? 'E':'I') + (scores.S >= scores.N ? 'S':'N') + (scores.T >= scores.F ? 'T':'F') + (scores.J >= scores.P ? 'J':'P');
+    const data = personalityTypes[type] || personalityTypes['INTJ'];
+    userResult = { type, ...data };
+
+    // Update DOM
+    $('#result-type').textContent = type;
+    $('#result-title').textContent = data.title[currentLang];
+    $('#result-tagline').textContent = data.tagline[currentLang];
+    $('#result-desc').textContent = data.description[currentLang];
+
+    const listWrap = document.createElement('ul');
+    data.characteristics[currentLang].forEach(item=>{
+      const li = document.createElement('li'); li.textContent = item; listWrap.appendChild(li);
+    });
+    const chars = $('#result-chars'); chars.innerHTML=''; chars.appendChild(listWrap);
+
+    // Show result
+    $('#quizForm').style.display='none';
+    $('#resultBtnContainer').style.display='none';
+    $('#result').style.display='block';
+
+    triggerConfetti();
+  }
+
+  function shareOnWhatsApp(){
+    const name = $('#userName').value.trim();
+    const u = userResult;
+    const lang = currentLang;
+    if(!u){ alert(lang==='en' ? 'Please see your result first.' : 'पहले अपना परिणाम देखें।'); return; }
+    const lines = [];
+    if(name){ lines.push(lang==='en' ? `Hey, I\'m ${name}!` : `हैलो, मैं ${name} हूँ!`); }
+    lines.push(lang==='en' ? `My personality type is ${u.type} — ${u.title.en}.` : `मेरा व्यक्तित्व प्रकार ${u.type} — ${u.title.hi} है।`);
+    lines.push(lang==='en' ? `${u.tagline.en}` : `${u.tagline.hi}`);
+    lines.push(lang==='en' ? 'Try yours here:' : 'आप भी यहाँ आज़माएँ:');
+    lines.push(location.href);
+    const msg = encodeURIComponent(lines.join('\n'));
+    const link = `https://wa.me/?text=${msg}`;
+    window.open(link, '_blank');
+  }
+
+  document.addEventListener('DOMContentLoaded', ()=>{
+    setLanguage('hi');
+  });
+  </script></body>
+</html>
